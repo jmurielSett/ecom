@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ecomm-postgres
+    restart: unless-stopped
+    ports:
+      - "5433:5432"    # puerto 5433 en host para no colisionar con secHTTPS (5432)
+    environment:
+      - POSTGRES_USER=ecomm_user
+      - POSTGRES_PASSWORD=change_me_in_production
+      - POSTGRES_DB=ecomm_db
+    volumes:
+      - ecomm-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecomm_user -d ecomm_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecomm-network
+
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: ecomm-postgres-test
+    restart: unless-stopped
+    ports:
+      - "5434:5432"    # BD separada para tests
+    environment:
+      - POSTGRES_USER=ecomm_user
+      - POSTGRES_PASSWORD=change_me_in_production
+      - POSTGRES_DB=ecomm_test_db
+    networks:
+      - ecomm-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: ecomm-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"    # puerto 6380 para no colisionar si existe otro Redis
+    volumes:
+      - ecomm-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecomm-network
+
+  mailpit:
+    # Servidor SMTP local para capturar emails en desarrollo
+    # UI disponible en http://localhost:8025
+    image: axllent/mailpit:latest
+    container_name: ecomm-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"    # UI web de Mailpit
+      - "1025:1025"    # Puerto SMTP
+    networks:
+      - ecomm-network
+
+volumes:
+  ecomm-postgres-data:
+    driver: local
+  ecomm-redis-data:
+    driver: local
+
+networks:
+  ecomm-network:
+    driver: bridge

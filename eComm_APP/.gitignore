@@ -1,0 +1,32 @@
+# Dependencias
+node_modules/
+
+# Build
+dist/
+
+# Variables de entorno (NUNCA en git)
+.env
+.env.local
+.env.test
+
+# Imágenes subidas por usuarios
+uploads/
+
+# Logs
+*.log
+logs/
+
+# Playwright
+playwright-report/
+test-results/
+
+# Coverage
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+.idea/
